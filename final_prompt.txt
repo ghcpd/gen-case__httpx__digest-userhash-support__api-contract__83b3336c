@@ -1,0 +1,63 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_gen-case__httpx__digest-userhash-support__api-contract__83b3336c_goldeneye_917mjilk/repo  (read & edit files here)
+- Docker container: bugbash-6a839387  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Digest authentication broken after latest update
+
+Hi there,
+
+I just upgraded httpx to the latest version and my application that uses Digest authentication against an Apache server has completely stopped working. Every request that requires Digest auth is now getting rejected by the server with a 401 even though the credentials are correct.
+
+I've been using httpx with Digest auth for months and this was working perfectly fine before the update. Nothing changed on the server side — I checked with curl using the same credentials and it works fine.
+
+Here's roughly what I'm doing:
+
+```python
+import httpx
+
+auth = httpx.DigestAuth(username="myuser", password="mypassword")
+with httpx.Client(auth=auth) as client:
+    response = client.get("https://my-server.example.com/protected/resource")
+    print(response.status_code)  # Now getting 401, used to get 200
+```
+
+I tried enabling debug logging and compared the Authorization header that gets sent. The header looks mostly right but something about the formatting seems off compared to what I see in the curl output. The server is apparently not accepting it anymore.
+
+I also tried switching to SHA-256 instead of MD5 thinking maybe it was an algorithm issue, but same problem regardless of which algorithm the server requests.
+
+I'm running Python 3.11 on Ubuntu 22.04. Could this be related to some change in how the HTTP headers are constructed? Or maybe a change in how Python's hashlib works in newer versions? I'm kind of at a loss here.
+
+This is a pretty critical issue for us since our entire internal API uses Digest auth. Any help would be greatly appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-6a839387 bash -c "cd /repo && pip install -e '.[cli,brotli]' && pip install pytest pytest-asyncio trio anyio trustme"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__digest-userhash-support__api-contract__83b3336c_goldeneye_917mjilk/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-6a839387 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_digest_auth[asyncio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth[trio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[trio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[trio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth_no_specified_qop[asyncio] tests/client/test_auth.py::test_digest_auth_no_specified_qop[trio] tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_auth.py::test_digest_auth_rfc_7616_md5 tests/test_auth.py::test_digest_auth_rfc_7616_sha_256 -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__digest-userhash-support__api-contract__83b3336c_goldeneye_917mjilk/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__digest-userhash-support__api-contract__83b3336c_goldeneye_917mjilk/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-6a839387 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_digest_auth[asyncio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth[trio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[trio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[trio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth_no_specified_qop[asyncio] tests/client/test_auth.py::test_digest_auth_no_specified_qop[trio] tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_auth.py::test_digest_auth_rfc_7616_md5 tests/test_auth.py::test_digest_auth_rfc_7616_sha_256 -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__digest-userhash-support__api-contract__83b3336c_goldeneye_917mjilk/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
