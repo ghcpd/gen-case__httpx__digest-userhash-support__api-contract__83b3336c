@@ -217,7 +217,7 @@ class DigestAuth(Auth):
 
     # Fields in the Digest Authorization header that are unquoted tokens
     # per RFC 7616 Section 3.4. All other fields use quoted-string format.
-    _NON_QUOTED_FIELDS = frozenset({"algorithm", "qop", "nc", "uri", "userhash"})
+    _NON_QUOTED_FIELDS = frozenset({"algorithm", "qop", "nc", "userhash"})
 
     def __init__(
         self,
